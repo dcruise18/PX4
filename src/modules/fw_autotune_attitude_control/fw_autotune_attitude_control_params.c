@@ -50,8 +50,6 @@
  * injection and reset this parameter
  * Best is to perform the identification in position or
  * hold mode.
- * Increase the amplitude of the injected signal using
- * FW_AT_SYSID_AMP for more signal/noise ratio
  *
  * @boolean
  * @group Autotune
