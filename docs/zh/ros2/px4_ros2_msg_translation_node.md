@@ -1,81 +1,82 @@
-# PX4 ROS 2 Message Translation Node
+# PX4 ROS 2 消息翻译节点
 
-<Badge type="tip" text="PX4 v1.16" /> <Badge type="warning" text="Experimental" />
+<0/> <1/>
 
-The message translation node allows ROS 2 applications that were compiled against different versions of the PX4 messages to interwork with newer versions of PX4, and vice versa, without having to change either the application or the PX4 side.
+消息翻译节点允许针对不同版本的 PX4 消息编译的 ROS 2 应用程序与更新版本的 PX4 交互。 反之亦然，而不必更改应用程序或PX4一侧。
 
 ## 综述
 
-The translation of messages from one definition version to another is possible thanks to the introduction of [message versioning](../middleware/uorb.md#message-versioning).
+由于引入了[消息版本](../middleware/uorb.md#message-versioning)，将消息从一个定义版本翻译成另一个定义版本是可能的。
 
-The translation node has access to all message versions previously defined by PX4.
-It dynamically observes the DDS data space, monitoring the publications, subscriptions and services originating from either PX4 via the [uXRCE-DDS Bridge](../middleware/uxrce_dds.md), or ROS 2 applications.
-When necessary, it converts messages to the current versions expected by both applications and PX4, ensuring compatibility.
+翻译节点可以访问之前由 PX4 定义的所有消息版本。
+它积极观察了光盘系统的数据空间，监测出版物。 通过[uXRCE-DDS桥](../middleware/uxrce_dds.md)或外空委2应用源于PX4的订阅和服务。
+必要时，它会将消息转换到应用程序和PX4预期的当前版本，确保兼容性。
 
-![Overview ROS 2 Message Translation Node](../../assets/middleware/ros2/px4_ros2_interface_lib/translation_node.svg)
+！[概述ROS 2消息转换节点]
+(../../assets/middleware/ros2/px4_ros2_interface_lib/translation_node.svg)
 
 <!-- doc source: ../../assets/middleware/ros2/px4_ros2_interface_lib/translation_node.drawio -->
 
-To support the coexistence of different versions of the same messages within the ROS 2 domain, the ROS 2 topic-names for publications, subscriptions, and services include their respective message version as a suffix.
-This naming convention takes the form `<topic_name>_v<version>`, as shown in the diagram above.
+支持不同版本的同一消息在交战规则2域内共存， 出版、订阅和服务的ROS 2主题名称包括各自的信息版本的后缀。
+这个命名协议的形式为`<topic_name>_v<version>`。
 
 ## 用法
 
 ### 安装
 
-The following steps describe how to install and run the translation node on your machine.
+以下步骤描述如何在您的机器上安装和运行翻译节点。
 
-1. (Optional) Create a new ROS 2 workspace in which to build the message translation node and its dependencies:
+1. (可选) 创建一个新的 ROS2 工作空间，用于构建消息翻译节点及其依赖：
 
    ```sh
    mkdir -p /path/to/ros_ws/src
    ```
 
-2. Run the following helper script to copy the message definitions and translation node into your ROS workspace directory.
+2. 运行下面的帮助脚本来复制消息定义并将节点翻译到您的ROS工作区目录。
 
    ```sh
    cd /path/to/ros_ws
    /path/to/PX4-Autopilot/Tools/copy_to_ros_ws.sh .
    ```
 
-3. Build and source the workspace.
+3. 构建并源自工作区。
 
    ```sh
    colcon build
    source /path/to/ros_ws/install/setup.bash
    ```
 
-4. Finally, run the translation node.
+4. 最后，运行翻译节点。
 
    ```sh
    ros2 run translation_node translation_node_bin
    ```
 
-   You should see an output similar to:
+   您应该看到一个相似的输出：
 
    ```sh
-   [INFO] [1734525720.729530513] [translation_node]: Registered pub/sub topics and versions:
-   [INFO] [1734525720.729594413] [translation_node]: Registered services and versions:
+   [INFO] [1734525720.729530513] [translation_node]: 注册的 pub/子主题和版本:
+   [INFO] [1734525720.729594413] [translation_node]: 注册的服务和版本:
    ```
 
-With the translation node running, any simultaneously running ROS 2 application designed to communicate with PX4 can do so, as long as it uses message versions recognized by the node.
-The translation node will print a warning if it encounters an unknown topic version.
+在正在运行翻译节点时，任何同时运行旨在与 PX4 通信的 ROS 2 应用程序都可以这样做。 只要它使用节点承认的消息版本。
+翻译节点如果遇到未知的主题版本，将打印警告。
 
 :::info
-After making a modification in PX4 to the message definitions and/or translation node code, you will need to rerun the steps above from point 2 to update your ROS workspace accordingly.
+在 PX4 修改消息定义和/或翻译节点代码后， 您需要从点2重新运行以上步骤来相应更新您的ROS工作区。
 :::
 
 ### 在ROS 应用中
 
-While developing a ROS 2 application that communicates with PX4, it is not necessary to know the specific version of a message being used.
-The message version can be added generically to a topic name like this:
+开发与 PX4 通信的 ROS 2 应用程序时，不必知道正在使用的消息的特定版本。
+消息版本可以以如以下方式一般添加到主题名称中：
 
 :::: tabs
 
 :::tab C++
 
 ```c++
-topic_name + "_v" + std::to_string(T::MESSAGE_VERSION)
+主题名称+ "_v" + std::to_string(T::MESSAGE_VERSION)
 ```
 
 :::
@@ -83,30 +84,30 @@ topic_name + "_v" + std::to_string(T::MESSAGE_VERSION)
 :::tab Python
 
 ```python
-topic_name + "_v" + VehicleAttitude.MESSAGE_VERSION
+主题名称 + "_v" + VehicleAttitude.MESSAGE_VERSION
 ```
 
 :::
 
 ::::
 
-where `T` is the message type, e.g. `px4_msgs::msg::VehicleAttitude`.
+其中‘T’消息类型，例如`px4_msgs::msg::VehicleAttitude`.
 
-For example, the following implements a minimal subscriber and publisher node that uses two versioned PX4 messages and topics:
+例如，以下是一个实现最小化订阅者和发布者节点的示例，该节点使用两个带版本的 PX4 消息和主题：
 
 :::: tabs
 
 :::tab C++
 
 ```c++
-#include <string>
-#include <rclcpp/rclcpp.hpp>
-#include <px4_msgs/msg/vehicle_command.hpp>
-#include <px4_msgs/msg/vehicle_attitude.hpp>
+#include <0>
+#include <1>
+#include <2>
+#include <3>
 
 // Template function to get the message version suffix
 // The correct message version is directly inferred from the message defintion
-template <typename T>
+template <4>
 std::string getMessageNameVersion() {
     if (T::MESSAGE_VERSION == 0) return "";
     return "_v" + std::to_string(T::MESSAGE_VERSION);
@@ -116,13 +117,13 @@ class MinimalPubSub : public rclcpp::Node {
   public:
     MinimalPubSub() : Node("minimal_pub_sub") {
       // Use template function to define the correct topics automatically
-      const std::string sub_topic = "/fmu/out/vehicle_attitude" + getMessageNameVersion<px4_msgs::msg::VehicleAttitude>();
-      const std::string pub_topic = "/fmu/in/vehicle_command" + getMessageNameVersion<px4_msgs::msg::VehicleCommand>();
+      const std::string sub_topic = "/fmu/out/vehicle_attitude" + getMessageNameVersion<5>();
+      const std::string pub_topic = "/fmu/in/vehicle_command" + getMessageNameVersion<6>();
 
-      _subscription = this->create_subscription<px4_msgs::msg::VehicleAttitude>(
+      _subscription = this->create_subscription<5>(
           sub_topic, 10,
           std::bind(&MinimalPubSub::attitude_callback, this, std::placeholders::_1));
-      _publisher = this->create_publisher<px4_msgs::msg::VehicleCommand>(pub_topic, 10);
+      _publisher = this->create_publisher<6>(pub_topic, 10);
     }
 
   private:
@@ -130,8 +131,8 @@ class MinimalPubSub : public rclcpp::Node {
       RCLCPP_INFO(this->get_logger(), "Received attitude message.");
     }
 
-    rclcpp::Publisher<px4_msgs::msg::VehicleCommand>::SharedPtr _publisher;
-    rclcpp::Subscription<px4_msgs::msg::VehicleAttitude>::SharedPtr _subscription;
+    rclcpp::Publisher<6>::SharedPtr _publisher;
+    rclcpp::Subscription<5>::SharedPtr _subscription;
 };
 ```
 
@@ -180,34 +181,34 @@ class MinimalPubSub(Node):
 
 ::::
 
-On the PX4 side, the DDS client automatically adds the version suffix if a message definition contains the field `uint32 MESSAGE_VERSION = x`.
+在 PX4 侧，如果消息定义包含字段`uint32 MESSAGE_VERSION = x`，DDS客户端自动添加版本后缀。
 
 :::info
 主题版本0意味着不应添加`_v<version>`后缀。
 :::
 
-## Development
+## 开发
 
-### Definitions
+### 定义
 
-A **message** defines the data format used for communication, whether over a topic or a service.
-Therefore a message can be either a _topic_ message defined by a `.msg` file, or a _service_ message defined by a `.srv` file.
+**消息** 定义了用于通信的数据格式，无论是主题还是服务。
+因此，消息可以是 ".msg" 文件定义的 _topic_ 消息，也可以是 ".srv" 文件定义的 _service_ 消息。
 
-A **versioned message** is a message for which changes are tracked and each change results in a version bump, with the previous state of the definition being stored in history.
-The latest version of every message is stored in `msg/versioned/` for topics (or `srv/versioned` for services), and all older versions are stored in `msg/px4_msgs_old/msg/` (or `msg/px4_msgs_old/srv/`).
+**版本信息** 是指跟踪更改的消息，每次变更都会导致版本号递增，且定义的历史状态会被保存下来。
+每个消息的最新版本都存储在 `msg/versioned/` 中，用于主题(或`srv/versioned` 用于服务)， 所有旧版本都存储在`msg/px4_msgs_old/msg/`(或`msg/px4_msgs_old/srv/`)中。
 
-A **version translation** defines a bidirectional mapping of the contents of one or more message definition across different versions.
-Each translation is stored as a separate `.h` header file under `msg/translation_node/translations/`.
-Message translations can be either _direct_ or _generic_.
+**版本翻译**定义了一个或多个消息定义的内容在不同版本之间的双向映射。
+每个翻译以单独的 .h 头文件形式存储在 msg/translation_node/translations/ 目录下。
+消息翻译可以是 _direct_或 _generic_。
 
-- A **direct translation** defines a bidirectional mapping of the contents of a _single_ message between two of its versions.
-  This is the simpler case and should be preferred if possible.
-- A **generic translation** defines a bidirectional mapping of the contents of `n` input messages to `m` output messages across different versions.
-  This can be used for merging or splitting a message, or when moving a field from one message to another.
+- **直接翻译** 定义一个双向映射其两个版本之间消息的内容。
+  这是更简单的情况，在可能的情况下应优先选择。
+- **通用翻译** 定义了双向映射`n`输入消息的内容到不同版本的`m`输出消息。
+  这可用于合并或拆分消息，也可用于将某个字段从一个消息迁移至另一个消息。
 
 ### File Structure
 
-Starting from PX4 v1.16, the PX4-Autopilot `msg/` and `srv/` directories are structured as follows:
+从 PX4 v1.16 版本开始，PX4-Autopilot（PX4 自动驾驶系统）的 msg/ 和 srv/ 目录结构如下：
 
 ```
 PX4-Autopilot
@@ -222,15 +223,15 @@ PX4-Autopilot
   └── versioned/         # Latest versioned service message files
 ```
 
-This structure introduces new directories: `versioned/`, `px4_msgs_old/`, and `translation_node/`.
+这个结构引入了新的目录：“versioned/`，`px4_msgs_old/`，以及`translation_node/\`。
 
-#### Directories `msg/versioned/` and `srv/versioned/`
+#### 目录`msg/versioned/` 和 `srv/versioned/`
 
-- Contain the current latest version of each message.
-- Files in these directories must include a `MESSAGE_VERSION` field to indicate that they are versioned.
-- File names follow the conventional naming scheme (without a version suffix).
+- 包含每条消息当前的最新版本。
+- 这些目录中的文件必须包含 `MESSAGE_VERSION` 字段以表明它们是版本控制。
+- 文件名遵循常规命名规则（不带版本后缀）。
 
-Example directory structure:
+示例目录结构：
 
 ```
 PX4-Autopilot
@@ -244,13 +245,13 @@ PX4-Autopilot
     └── VehicleCommand.srv         # e.g. MESSAGE_VERSION = 2
 ```
 
-#### Directory `px4_msgs_old/`
+#### 目录`px4_msgs_old/`
 
-- Archives the history of all versioned messages, including both topic and service messages (resp. under `msg/` and `srv/` subdirectories).
-- Each file includes a `MESSAGE_VERSION` field.
-- File names reflect the message's version with a suffix (e.g., `V1`, `V2`).
+- 将所有版本信息的历史记录存档，包括主题和服务信息(resp. under `msg/`和`srv/`子目录)。
+- 每个文件都包含一个 MESSAGE_VERSION 字段。
+- 文件名反映了带有后缀的消息版本(如：`V1`、`V2`)。
 
-Example directory structure (matching the example above):
+示例目录结构(匹配上面的示例)：
 
 ```
   ...
@@ -264,13 +265,13 @@ Example directory structure (matching the example above):
       └── VehicleCommandV1.srv
 ```
 
-#### Directory `translation_node/`
+#### 目录`translation_node/`
 
-- Contains headers for translating between all different versions of messages.
-- Each translation (direct or generic) is a single `.h` header file.
-- The header `all_translation.h` acts as the main header, and includes all subsequent translation headers.
+- 包含用于在所有不同版本的消息之间进行翻译的标题。
+- 每个翻译 (直接或通用) 都是单个的 `.h` 标题文件。
+- 标题`all_translation.h`是主标题，包含所有其后的翻译标题。
 
-Example directory structure (matching the example above):
+示例目录结构(匹配上面的示例)：
 
 ```
   ...
@@ -287,18 +288,18 @@ Example directory structure (matching the example above):
       └── translation_vehicle_command_v2.h          # Direct translation v1 <-> latest (v2)
 ```
 
-### Updating a Versioned Message
+### 正在更新版本信息...
 
-This section provides a step-by-step walkthrough and a basic working example of what the process of changing a versioned message looks like.
+本节提供了分步操作指南以及一个基础的可运行示例，以展示修改版本化消息的流程具体是怎样的。
 
-The example describes the process of updating the `VehicleAttitude` message definition to contain an additional `new_field` entry, incrementing the message version from `3` to `4`, and creating a new direct translation in the process.
+该示例描述了更新VehicleAttitude消息定义的流程，具体包括：为其添加一个额外的new_field字段、将消息版本从3递增至4，并在此过程中创建一个新的直接转换。
 
-1. **Create an Archived Definition of the Current Versioned Message**
+1. **创建当前版本信息的存档定义**
 
    Copy the versioned `.msg` topic message file (or `.srv` service message file) to `px4_msgs_old/msg/` (or `px4_msgs_old/srv/`), and append its message version to the file name.
 
-   For example:<br>
-   Copy `msg/versioned/VehicleAttitude.msg` → `msg/versioned/px4_msgs_old/msg/VehicleAttitudeV3.msg`
+   例如：<br>
+   复制  `msg/versioned/VehicleAttitude.msg` → `msg/versioned/px4_msgs_old/msg/VehicleAttitudeV3.msg`
 
 2. **Update Translation References to the Archived Definition**
 
@@ -324,7 +325,7 @@ The example describes the process of updating the `VehicleAttitude` message defi
    ...
    ```
 
-   to
+   到
 
    ```txt
    uint32 MESSAGE_VERSION = 4  # Increment
@@ -381,8 +382,6 @@ The example describes the process of updating the `VehicleAttitude` message defi
        // Discards `new_field` from MessageNewer
      }
    };
-
-   REGISTER_TOPIC_TRANSLATION_DIRECT(VehicleAttitudeV4Translation);
    ```
 
    Version translation templates are provided here:

@@ -1,6 +1,6 @@
 # Neural Networks
 
-<Badge type="tip" text="main (planned for: PX4 v1.17)" /> <Badge type="warning" text="Experimental" />
+<0/> <1/>
 
 :::warning
 This is an experimental module.
